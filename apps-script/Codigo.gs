@@ -22,12 +22,26 @@
 
 // ====== AJUSTES (podés editar estos textos) ======
 var AJUSTES = {
-  MAIL_AVISOS: 'Them.socialdata@gmail.com',   // a dónde te llegan los avisos y las pruebas
+  MAIL_AVISOS: 'them.mailing@gmail.com',      // a dónde te llegan los avisos de cada evento y las pruebas
   RESPONDER_A: 'Them.socialdata@gmail.com',   // a dónde responde el suscriptor
   COMUNIDAD_URL: 'https://chat.whatsapp.com/JmEzEWiD9uaEtqinNJP2Cv',
   SITIO_URL: 'https://them-landing.web.app',  // cambialo por tu dominio cuando lo conectes
   MESES_PLAN: 3,
   NOMBRE_PLAN: 'Plan Fundadores · Scoring político Them!'
+};
+
+// Qué eventos te avisan por mail (todos quedan anotados igual en la pestaña "Eventos").
+// Si alguno te llega demasiado seguido, cambiá true por false.
+var AVISOS_POR_MAIL = {
+  'Encuesta': true,
+  'Contacto': true,
+  'Suscripción iniciada': true,
+  'Nuevo suscriptor': true,
+  'Cobro aprobado': true,
+  'Problema con suscripción': true,
+  'Renovación enviada': true,
+  'Scoring enviado': true,
+  'Scoring abierto': true
 };
 
 var HOJAS = {
@@ -39,7 +53,8 @@ var HOJAS = {
   CODIGOS: { nombre: 'Códigos', cols: ['codigo', 'informe_id', 'preapproval_id', 'email', 'nombre', 'fecha_envio',
     'aperturas', 'ultima_apertura'] },
   ENC: { nombre: 'Encuesta 2027', cols: ['fecha', 'voto', 'otro', 'seguridad', 'no_votaria', 'provincia', 'edad'] },
-  CONTACTO: { nombre: 'Contacto', cols: ['fecha', 'nombre', 'email', 'organizacion', 'motivo', 'mensaje', 'respondido'] }
+  CONTACTO: { nombre: 'Contacto', cols: ['fecha', 'nombre', 'email', 'organizacion', 'motivo', 'mensaje', 'respondido'] },
+  EVENTOS: { nombre: 'Eventos', cols: ['fecha', 'evento', 'resumen', 'detalle'] }
 };
 
 // =================================================================
@@ -85,6 +100,7 @@ function onOpen() {
 // 2) WEB APP: landing, página /scoring y aviso de Mercado Pago
 // =================================================================
 function doPost(e) {
+  e = e || {};
   try {
     var body = {};
     try { body = JSON.parse((e.postData && e.postData.contents) || '{}'); } catch (x) { body = {}; }
@@ -117,8 +133,12 @@ function guardarEncuesta_(d) {
   if (d['bot-field']) return { ok: true };
   var voto = corta_(d.voto, 60);
   if (!voto) return { ok: false, error: 'Falta el voto' };
-  hoja_('ENC').appendRow([new Date(), voto, corta_(d.otro, 60), corta_(d.seguridad, 30),
-    corta_(d.no_votaria, 300), corta_(d.provincia, 40), corta_(d.edad, 20)].map(seguro_));
+  var fila = [new Date(), voto, corta_(d.otro, 60), corta_(d.seguridad, 30),
+    corta_(d.no_votaria, 300), corta_(d.provincia, 40), corta_(d.edad, 20)];
+  hoja_('ENC').appendRow(fila.map(seguro_));
+  evento_('Encuesta', 'Nueva respuesta: ' + voto + (fila[2] ? ' (' + fila[2] + ')' : ''), {
+    'Voto': voto, 'Otro': fila[2], 'Seguridad': fila[3], 'No votaría': fila[4], 'Provincia': fila[5], 'Edad': fila[6]
+  });
   return { ok: true };
 }
 
@@ -129,13 +149,9 @@ function guardarContacto_(d) {
   if (!corta_(d.nombre, 80) || !esMail_(email) || !corta_(d.mensaje, 2000)) return { ok: false, error: 'Faltan datos' };
   var f = [new Date(), corta_(d.nombre, 80), email, corta_(d.organizacion, 100), corta_(d.motivo, 40), corta_(d.mensaje, 2000), ''];
   hoja_('CONTACTO').appendRow(f.map(seguro_));
-  MailApp.sendEmail({
-    to: AJUSTES.MAIL_AVISOS, replyTo: email,
-    subject: 'Nueva consulta (' + (f[4] || 'sin motivo') + ') · ' + f[1],
-    htmlBody: '<p><b>' + esc_(f[1]) + '</b> (' + esc_(email) + ')' + (f[3] ? ' · ' + esc_(f[3]) : '') + '</p>' +
-      '<p><b>Motivo:</b> ' + esc_(f[4]) + '</p><p style="white-space:pre-wrap">' + esc_(f[5]) + '</p>' +
-      '<p style="color:#666">Respondé este mail y le llega directo a la persona.</p>'
-  });
+  evento_('Contacto', f[1] + ' · ' + (f[4] || 'sin motivo'), {
+    'Nombre': f[1], 'Mail': email, 'Organización': f[3], 'Motivo': f[4], 'Mensaje': f[5]
+  }, email);
   return { ok: true };
 }
 
@@ -168,6 +184,10 @@ function acceso_(d) {
   if (tipo === 'html') {
     hc.getRange(fila, C.aperturas + 1).setValue((Number(cod[C.aperturas]) || 0) + 1);
     hc.getRange(fila, C.ultima_apertura + 1).setValue(new Date());
+    evento_('Scoring abierto', (cod[C.nombre] || cod[C.email]) + ' abrió el Scoring de ' + inf[I.mes], {
+      'Suscriptor': cod[C.nombre], 'Mail': cod[C.email], 'Código': codigo, 'Informe': inf[I.mes] + ' · ' + inf[I.titulo],
+      'Veces que lo abrió': (Number(cod[C.aperturas]) || 0) + 1
+    });
     var pdfs = [];
     if (inf[I.pdf_id]) pdfs.push({ tipo: 'pdf', label: 'Descargar PDF' });
     if (inf[I.pdf_celular_id]) pdfs.push({ tipo: 'pdf_celular', label: 'PDF para celular' });
@@ -231,6 +251,9 @@ function enviarScoring(form, modo) {
     hi.getRange(fi, I.fecha_envio + 1).setValue(new Date());
     hi.getRange(fi, I.enviados + 1).setValue((Number(hi.getRange(fi, I.enviados + 1).getValue()) || 0) + enviados);
     var msg = 'Listo: se envió a ' + enviados + ' suscriptor(es).';
+    if (enviados || errores.length) evento_('Scoring enviado', datos.mes + ' · enviado a ' + enviados + ' suscriptor(es)', {
+      'Informe': datos.mes + ' · ' + datos.titulo, 'Enviados': enviados, 'Con error': errores.join(', ') || 'ninguno'
+    });
     if (errores.length) msg += ' No se pudo enviar a: ' + errores.join(', ') + '. Volvé a tocar "Enviar a todos" más tarde y se reintenta solo a esos.';
     if (!enviados && !errores.length) msg = 'No había suscriptores nuevos para este informe: todos los activos ya lo recibieron.';
     return msg;
@@ -331,6 +354,7 @@ function procesarSuscripcion_(s) {
   var hs = hoja_('SUSC'), fila = buscarFila_(hs, s.id), S = indices_(HOJAS.SUSC.cols), d;
   if (fila) d = hs.getRange(fila, 1, 1, HOJAS.SUSC.cols.length).getValues()[0];
   else { d = HOJAS.SUSC.cols.map(function () { return ''; }); d[0] = s.id; d[1] = s.date_created ? new Date(s.date_created) : new Date(); }
+  var esNueva = !fila;
 
   var nombre = [s.payer_first_name, s.payer_last_name].filter(function (x) { return x; }).join(' ');
   if (nombre) d[S.nombre] = nombre;
@@ -340,6 +364,8 @@ function procesarSuscripcion_(s) {
   d[S.semaforo] = semaforo;
   if (s.next_payment_date) d[S.proximo_cobro] = new Date(s.next_payment_date);
 
+  if (esNueva) evento_('Suscripción iniciada', ([s.payer_first_name, s.payer_last_name].filter(function (x) { return x; }).join(' ') || 'Alguien') +
+    ' inició una suscripción (estado: ' + (s.status || '?') + ')', { 'Nombre': [s.payer_first_name, s.payer_last_name].join(' '), 'Estado': s.status, 'ID': s.id });
   var cobros = registrarCobros_(s.id, d, S);
   d[S.cobros_aprobados] = cobros.cantidad;
   if (cobros.ultimo) d[S.ultimo_cobro] = cobros.ultimo;
@@ -353,6 +379,7 @@ function procesarSuscripcion_(s) {
   if (cobros.cantidad >= AJUSTES.MESES_PLAN && !d[S.renovacion_enviada] && esMail_(d[S.email])) {
     mailRenovacion_(d[S.email], d[S.nombre]);
     d[S.renovacion_enviada] = new Date();
+    evento_('Renovación enviada', (d[S.nombre] || d[S.email]) + ' cumplió ' + AJUSTES.MESES_PLAN + ' meses', { 'Nombre': d[S.nombre], 'Mail': d[S.email] });
   }
 
   var problema = s.status === 'cancelled' ? 'canceló la suscripción'
@@ -391,7 +418,10 @@ function registrarCobros_(preapprovalId, d, S) {
       var pago = mp_('/v1/payments/' + pid) || {};
       var email = (pago.payer && pago.payer.email) || '';
       if (esMail_(email) && !d[S.email]) d[S.email] = email;
-      hc.appendRow([pid, preapprovalId, fecha, f.transaction_amount || pago.transaction_amount || '', 'aprobado', d[S.email], d[S.nombre]].map(seguro_));
+      var monto = f.transaction_amount || pago.transaction_amount || '';
+      hc.appendRow([pid, preapprovalId, fecha, monto, 'aprobado', d[S.email], d[S.nombre]].map(seguro_));
+      evento_('Cobro aprobado', (d[S.nombre] || d[S.email] || 'Suscriptor') + (monto ? ' · $' + monto : ''), {
+        'Nombre': d[S.nombre], 'Mail': d[S.email], 'Monto': monto, 'Fecha': fecha, 'Pago': pid });
       previos[pid] = true;
     });
     if (!r.results.length) break;
@@ -450,14 +480,35 @@ function mailScoring_(email, nombre, codigo, d, mesPlan) {
 }
 
 function avisar_(asunto, texto, d, S) {
-  MailApp.sendEmail({
-    to: AJUSTES.MAIL_AVISOS,
-    subject: '[Them! suscripciones] ' + asunto,
-    htmlBody: '<p>' + esc_(texto) + '</p><ul>' +
-      '<li><b>Nombre:</b> ' + esc_(d[S.nombre]) + '</li><li><b>Mail:</b> ' + esc_(d[S.email]) + '</li>' +
-      '<li><b>Estado en Mercado Pago:</b> ' + esc_(d[S.estado_mp]) + '</li><li><b>Cobros aprobados:</b> ' + esc_(d[S.cobros_aprobados]) + '</li></ul>' +
-      '<p><a href="' + libro_().getUrl() + '">Abrir la Sheet</a></p>'
-  });
+  var tipo = /^Nuevo suscriptor/.test(asunto) ? 'Nuevo suscriptor' : 'Problema con suscripción';
+  evento_(tipo, asunto.replace(/^Nuevo suscriptor:\s*/, ''), { 'Qué pasó': texto, 'Nombre': d[S.nombre], 'Mail': d[S.email],
+    'Estado en Mercado Pago': d[S.estado_mp], 'Cobros aprobados': d[S.cobros_aprobados] });
+}
+
+/** Anota el evento en la pestaña "Eventos" y, si está activado, te manda un mail. */
+function evento_(tipo, resumen, detalle, responderA) {
+  var lineas = Object.keys(detalle || {}).filter(function (k) { return detalle[k] !== '' && detalle[k] != null; })
+    .map(function (k) { var v = detalle[k]; return k + ': ' + (v instanceof Date ? Utilities.formatDate(v, 'America/Argentina/Buenos_Aires', 'dd/MM/yyyy HH:mm') : v); });
+  try { hoja_('EVENTOS').appendRow([new Date(), tipo, resumen, lineas.join('\n')].map(seguro_)); } catch (e) { console.error(e); }
+  if (AVISOS_POR_MAIL[tipo] === false) return;
+  try {
+    var o = {
+      to: AJUSTES.MAIL_AVISOS, name: 'Them! avisos',
+      subject: '[Them!] ' + tipo + ' · ' + resumen,
+      htmlBody: '<div style="font-family:Arial,Helvetica,sans-serif;color:#14143A;font-size:15px">' +
+        '<p style="margin:0 0 10px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6A35F0">' + esc_(tipo) + '</p>' +
+        '<p style="margin:0 0 14px;font-size:18px;font-weight:700">' + esc_(resumen) + '</p>' +
+        '<table style="border-collapse:collapse">' + lineas.map(function (l) {
+          var k = l.split(': ')[0], v = l.slice(k.length + 2);
+          return '<tr><td style="padding:4px 14px 4px 0;color:#45456B;vertical-align:top;white-space:nowrap">' + esc_(k) +
+            '</td><td style="padding:4px 0;white-space:pre-wrap">' + esc_(v) + '</td></tr>';
+        }).join('') + '</table>' +
+        '<p style="margin:18px 0 0"><a href="' + libro_().getUrl() + '">Abrir la Sheet Them Mailing</a>' +
+        (responderA ? ' · Respondé este mail y le llega directo a la persona.' : '') + '</p></div>'
+    };
+    if (responderA) o.replyTo = responderA;
+    MailApp.sendEmail(o);
+  } catch (e) { console.error(e); }
 }
 
 function enviar_(to, asunto, html) {
