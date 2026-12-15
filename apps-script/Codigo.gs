@@ -23,7 +23,7 @@
 // ====== AJUSTES (podés editar estos textos) ======
 var AJUSTES = {
   MAIL_AVISOS: 'them.mailing@gmail.com',      // a dónde te llegan los avisos de cada evento y las pruebas
-  RESPONDER_A: 'Them.socialdata@gmail.com',   // a dónde responde el suscriptor
+  RESPONDER_A: 'them.mailing@gmail.com',   // a dónde responde el suscriptor
   COMUNIDAD_URL: 'https://chat.whatsapp.com/JmEzEWiD9uaEtqinNJP2Cv',
   SITIO_URL: 'https://them-landing.web.app',  // cambialo por tu dominio cuando lo conectes
   MESES_PLAN: 3,
