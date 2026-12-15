@@ -1,0 +1,30 @@
+name: Publicar landing en Firebase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/**'
+      - 'firebase.json'
+      - '.github/workflows/publicar.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Revisar que no se rompa nada
+        run: |
+          for f in public/index.html public/scoring/index.html; do test -s "$f" || { echo "Falta $f"; exit 1; }; done
+          if grep -rq "PEGAR_URL_DEL_APPS_SCRIPT" public; then echo "Falta la URL del Apps Script"; exit 1; fi
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: them-landing
+          channelId: live

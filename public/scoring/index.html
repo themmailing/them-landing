@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Scoring político · Acceso suscriptores · Them!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&amp;family=Nunito:wght@900&amp;display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#14143A;color:#fff;font-family:'Barlow',sans-serif;font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+.top{padding:20px 24px}
+.top a{font-family:'Nunito',sans-serif;font-weight:900;font-size:30px;color:#fff;text-decoration:none}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px 64px}
+.card{width:100%;max-width:460px;background:#fff;color:#14143A;border-radius:24px;padding:36px 32px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(120deg,#2B4BFF 0%,#6A35F0 55%,#B321C8 100%)}
+.lock{width:52px;height:52px;border-radius:50%;background:#F1ECFF;display:grid;place-items:center;margin-bottom:18px}
+.lock svg{width:26px;height:26px;color:#6A35F0}
+.kick{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6A35F0}
+h1{font-family:'Nunito',sans-serif;font-weight:900;font-size:30px;line-height:1.12;margin:6px 0 6px}
+.meta{color:#45456B;font-size:16px;margin:0 0 24px}
+label{display:block;font-weight:700;font-size:16px;margin-bottom:8px}
+input{font:inherit;font-family:'Courier New',monospace;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:20px;width:100%;padding:12px 14px;min-height:52px;border:1.5px solid #D9D9EC;border-radius:12px;color:#14143A}
+input::placeholder{color:#B5B5CF;letter-spacing:3px}
+input:focus{outline:3px solid #6A35F0;outline-offset:2px;border-color:#6A35F0}
+button{margin-top:16px;width:100%;font:inherit;font-weight:700;font-size:17px;min-height:52px;border:0;border-radius:999px;background:#14143A;color:#fff;cursor:pointer}
+button:hover{background:#6A35F0}
+button:disabled{opacity:.7;cursor:wait}
+.err{min-height:24px;margin:12px 0 0;color:#B3261E;font-weight:600;font-size:16px}
+.help{margin:18px 0 0;padding-top:18px;border-top:1px solid #D9D9EC;color:#45456B;font-size:15.5px}
+.help a{color:#3A2BD9}
+.back{display:inline-block;margin-top:20px;color:#C9C9E6;font-size:15.5px}
+.back:hover{color:#fff}
+/* Vista del informe */
+#vista{display:none;position:fixed;inset:0;flex-direction:column;background:#fff;z-index:10}
+#vista.show{display:flex}
+.barra{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#14143A;color:#fff;flex-wrap:wrap}
+.barra .logo{font-family:'Nunito',sans-serif;font-weight:900;font-size:24px;color:#fff;text-decoration:none}
+.barra .tit{flex:1;min-width:160px;font-size:15px;font-weight:600;color:#C9C9E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barra button{margin:0;width:auto;min-height:40px;padding:0 18px;font-size:15px;background:#fff;color:#14143A}
+.barra button:hover{background:#F1ECFF}
+#dls{display:flex;gap:8px;flex-wrap:wrap}
+#marco{flex:1;width:100%;border:0}
+@media (max-width:600px){.barra .tit{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../index.html">Them!</a></div>
+<main>
+  <div>
+    <form class="card" id="gate" autocomplete="off" novalidate>
+      <div class="lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+      <span class="kick">Acceso suscriptores</span>
+      <h1>Scoring político Them!</h1>
+      <p class="meta">Escribí el código personal que te llegó por mail con el informe del mes.</p>
+      <label for="cod">Código de acceso</label>
+      <input id="cod" placeholder="THEM-XXXXXX" maxlength="11" autocapitalize="characters" spellcheck="false">
+      <button type="submit" id="go">Ver informe</button>
+      <p class="err" id="err" role="alert"></p>
+      <p class="help">¿No te llegó el código o no funciona? <a href="../index.html#contacto">Escribinos</a> y te ayudamos.</p>
+    </form>
+    <a class="back" href="../index.html">← Volver al sitio</a>
+  </div>
+</main>
+
+<div id="vista" aria-live="polite">
+  <div class="barra">
+    <a class="logo" href="../index.html">Them!</a>
+    <span class="tit" id="tit"></span>
+    <span id="dls"></span>
+  </div>
+  <iframe id="marco" title="Scoring político Them!"></iframe>
+</div>
+
+<script>
+(function(){
+  // Misma URL del Apps Script que usa la landing.
+  var THEM_WEBAPP = 'https://script.google.com/macros/s/AKfycbwK7BywqB4O_qJ-Ghaa0lfxewx9tYqG0TKmoDDBH4pKRxCnP0MZyH_YDu8DAGlVvJqa/exec';
+  var SKEY = 'them-scoring-codigo';
+  var form = document.getElementById('gate'), inp = document.getElementById('cod'),
+      go = document.getElementById('go'), err = document.getElementById('err');
+
+  function normal(v){
+    v = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.indexOf('THEM') === 0) v = v.slice(4);
+    return v ? 'THEM-' + v.slice(0, 6) : '';
+  }
+  function pedir(datos){
+    return fetch(THEM_WEBAPP, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(datos) })
+      .then(function(r){ if (!r.ok) throw new Error('red'); return r.json(); });
+  }
+  function mensaje(e){
+    if (e === 'codigo') return 'El código no es correcto. Revisá que esté completo (THEM- y 6 caracteres).';
+    if (e === 'inactivo') return 'Tu suscripción no está activa. Si creés que es un error, escribinos.';
+    return 'No pudimos abrir el informe. Probá de nuevo en unos minutos.';
+  }
+
+  function abrir(codigo){
+    err.textContent = ''; go.disabled = true; go.textContent = 'Abriendo informe…';
+    pedir({ accion:'acceso', codigo: codigo })
+      .then(function(r){
+        if (!r || !r.ok) throw new Error((r && r.error) || 'x');
+        try { sessionStorage.setItem(SKEY, codigo); } catch(e) {}
+        mostrar(codigo, r);
+      })
+      .catch(function(e){
+        try { sessionStorage.removeItem(SKEY); } catch(x) {}
+        err.textContent = mensaje(e && e.message);
+        go.disabled = false; go.textContent = 'Ver informe'; inp.focus();
+      });
+  }
+
+  function mostrar(codigo, r){
+    document.title = (r.titulo || 'Scoring político') + ' · Them!';
+    document.getElementById('tit').textContent = 'Scoring político · ' + (r.mes || '') + (r.titulo ? ' · ' + r.titulo : '');
+    var box = document.getElementById('dls'); box.innerHTML = '';
+    (r.pdfs || []).forEach(function(p){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = p.label; box.appendChild(b);
+      b.addEventListener('click', function(){
+        var txt = b.textContent; b.disabled = true; b.textContent = 'Preparando PDF…';
+        pedir({ accion:'acceso', codigo: codigo, tipo: p.tipo })
+          .then(function(x){
+            if (!x || !x.ok) throw new Error('pdf');
+            var bin = atob(x.pdf), u = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+            var url = URL.createObjectURL(new Blob([u], { type:'application/pdf' }));
+            var a = document.createElement('a'); a.href = url; a.download = x.nombre || 'Them_Scoring.pdf';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+          })
+          .catch(function(){ alert('No pudimos descargar el PDF. Probá de nuevo.'); })
+          .then(function(){ b.disabled = false; b.textContent = txt; });
+      });
+    });
+    document.getElementById('marco').srcdoc = r.html;
+    document.getElementById('vista').classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var c = normal(inp.value); inp.value = c;
+    if (!/^THEM-[A-Z0-9]{6}$/.test(c)) { err.textContent = mensaje('codigo'); inp.focus(); return; }
+    abrir(c);
+  });
+  inp.addEventListener('blur', function(){ if (inp.value) inp.value = normal(inp.value); });
+
+  // Entrada directa desde el botón del mail: /scoring/#c=THEM-XXXXXX
+  function desdeLink(usarGuardado){
+    var m = location.hash.match(/c=([A-Za-z0-9-]+)/), guardado = null;
+    if (usarGuardado) { try { guardado = sessionStorage.getItem(SKEY); } catch(e) {} }
+    var inicial = normal(m ? decodeURIComponent(m[1]) : guardado);
+    if (m) { try { history.replaceState(null, '', location.pathname); } catch(e) {} }
+    if (/^THEM-[A-Z0-9]{6}$/.test(inicial)) { inp.value = inicial; abrir(inicial); }
+  }
+  window.addEventListener('hashchange', function(){ desdeLink(false); });
+  desdeLink(true);
+})();
+</script>
+</body>
+</html>
