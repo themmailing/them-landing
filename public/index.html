@@ -64,6 +64,10 @@ nav.top a.nl:hover{text-decoration:underline;text-underline-offset:6px}
 .capa .n{font-family:var(--display);font-weight:900;font-size:15px;color:var(--violet)}
 .capa h3{font-family:var(--display);font-weight:900;font-size:28px;margin:6px 0 8px}
 .capa p{color:var(--muted);font-size:17px}
+.capa h3{margin-bottom:0!important}
+.fuentes-t{margin-top:40px;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--violet)}
+.fuentes-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.fuentes-chips span{border:1.5px solid var(--violet);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:600;font-size:16px}
 .lectura{margin-top:56px;display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 32px;padding:32px 36px;border-radius:20px;background:var(--wash)}
 .lectura strong{font-family:var(--display);font-weight:900;font-size:clamp(30px,4vw,44px);line-height:1.1}
 .lectura p{flex:1 1 340px;color:var(--muted)}
@@ -96,9 +100,9 @@ nav.top a.nl:hover{text-decoration:underline;text-underline-offset:6px}
 .svc header .tag{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--lilac)}
 .svc header h3{font-family:var(--display);font-weight:900;font-size:34px;margin-top:6px}
 .svc header p{color:var(--soft);margin-top:6px;font-size:17px}
-.svc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
-.svc li{padding-top:18px;border-top:1px solid var(--night-line)}
-.svc li b{display:block;font-size:19px;margin-bottom:4px}
+.svc ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.svc li{padding-top:12px;border-top:1px solid var(--night-line)}
+.svc li b{display:block;font-size:19px}
 .svc li span{color:var(--soft);font-size:16.5px}
 
 /* Informes */
@@ -179,14 +183,16 @@ form.enc legend small{display:block;font-weight:500;font-size:15px;color:var(--m
 nav.top a.nav-susc{background:#fff;color:var(--ink);padding:8px 16px;border-radius:999px;margin:4px 0}
 nav.top a.nav-susc:hover{text-decoration:none;color:var(--violet)}
 @media (max-width:600px){.susc-pasos{grid-template-columns:1fr}.susc-pasos li{flex-direction:row;align-items:center}}
-.susc-cta{grid-column:1/-1;flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;align-items:center!important;padding-top:32px;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:flex-start;gap:16px}
-.susc-cta p{margin:0;font-size:18px;color:rgba(255,255,255,.88);max-width:520px}
+.susc-cta{grid-column:1/-1;flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;align-items:center!important;padding-top:20px;border-top:1px solid rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.susc-cta p{margin:0;font-size:16px;color:rgba(255,255,255,.88)}
+.susc-cta a{color:#fff;text-decoration:underline;font-weight:700}
 .susc-cta b{color:#fff}
 @media (max-width:600px){.susc-f{padding:24px}}
 
 /* Para quién */
-.clientes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px;margin-top:48px}
-.clientes-grid h3{font-family:var(--display);font-weight:800;font-size:26px;margin-bottom:10px}
+.clientes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:40px}
+.clientes-grid>div{border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+.clientes-grid h3{font-family:var(--display);font-weight:800;font-size:24px;margin:0}
 .clientes-grid p{color:var(--muted)}
 .trayectoria{margin-top:72px;padding-top:40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:24px 48px;align-items:baseline}
 .trayectoria strong{flex:1 1 320px;font-family:var(--display);font-weight:900;font-size:clamp(26px,3vw,36px);line-height:1.2}
@@ -252,11 +258,8 @@ fbq('track', 'PageView');
     <nav class="top" aria-label="Principal">
       <a class="logo" href="#top" id="top">Them!</a>
       <ul>
-        <li><a class="nl" href="#enfoque">Enfoque</a></li>
         <li><a class="nl" href="#informes">Informes</a></li>
                 <li><a class="nl" href="#servicios">Servicios</a></li>
-        <li><a class="nl" href="#encuesta">Encuesta 2027</a></li>
-        <li><a class="nl" href="#mision">Nosotros</a></li>
         <li><a class="nl" href="#contacto">Contactanos</a></li>
         <li><a class="nl nav-susc" href="#suscripciones">Suscribite</a></li>
       </ul>
@@ -268,13 +271,11 @@ fbq('track', 'PageView');
       <div class="ctas">
         <a class="btn btn-white" href="#suscripciones">Suscribite al Scoring</a>
         <a class="btn btn-outline" href="#informes">Últimos informes</a>
-        <a class="btn btn-outline" href="#que-hacemos">Lo que hacemos</a>
-        <a class="btn btn-outline" href="#encuesta">¿A quién votarías?</a>
+        <a class="btn btn-outline" href="#servicios">Lo que hacemos</a>
       </div>
       <div class="stats">
         <div class="stat"><b>10 años</b><span>en posicionamiento y campañas</span></div>
         <div class="stat"><b>3 regiones</b><span>LATAM, Estados Unidos y Europa</span></div>
-        <div class="stat"><b>Redes + datos</b><span>Redes sociales, encuestas y datos públicos</span></div>
       </div>
     </div>
   </div>
@@ -292,7 +293,6 @@ fbq('track', 'PageView');
       <ul class="susc-list">
         <li>Escenario político mes a mes con el Scoring.</li>
         <li>Envío a tu mail y a WhatsApp.</li>
-        <li>Precio fundador de $15.000 por mes.</li>
       </ul>
     </div>
     <div class="susc-f" id="susc">
@@ -300,32 +300,8 @@ fbq('track', 'PageView');
       <p class="susc-fine">$15.000 por mes, precio fundador durante 3 meses. Pago seguro en Mercado Pago con tarjeta de crédito, débito o dinero en cuenta. Apenas se aprueba, te llega el mail de bienvenida con el acceso a la comunidad. El cobro es automático cada mes y podés cancelar cuando quieras desde Mercado Pago.</p>
     </div>
     <div class="susc-cta">
-        <p><b>¿Necesitás otros servicios?</b> Monitoreo, informes a medida e investigación para tu marca, gobierno o campaña.</p>
-        <a class="btn btn-white" href="#contacto">Contactanos</a>
+        <p><b>¿Necesitás otros servicios?</b> <a href="#contacto">Contactanos</a></p>
       </div>
-  </div>
-</section>
-
-<section id="enfoque" class="enfoque">
-  <div class="wrap">
-    <p class="eyebrow">Nuestro enfoque</p>
-    <div class="manifesto">
-      <h2 class="big">Del dato a la persona.</h2>
-      <div class="text">
-        <p>Detrás de cada número hay ideas, narrativas, comunidades y ecosistemas.</p>
-        <p>Buscamos entender lo que piensan, sienten y discuten las personas con datos de múltiples fuentes.</p>
-      </div>
-    </div>
-    <div class="capas">
-      <div class="capa"><span class="n">01</span><h3>Ideas</h3><p>Lo que la gente piensa y repite sobre un tema, una figura o una marca.</p></div>
-      <div class="capa"><span class="n">02</span><h3>Narrativas</h3><p>Los relatos que ordenan esas ideas y compiten por instalarse.</p></div>
-      <div class="capa"><span class="n">03</span><h3>Comunidades</h3><p>Quiénes las sostienen, cómo se agrupan y con quién conversan.</p></div>
-      <div class="capa"><span class="n">04</span><h3>Ecosistemas</h3><p>Los medios, cuentas y voces que las amplifican o las frenan.</p></div>
-    </div>
-    <div class="lectura">
-      <strong>Nuestra lectura importa.</strong>
-      <p>El dato cuenta qué pasó. La lectura explica qué significa, a quién le habla y qué conviene hacer con eso hoy.</p>
-    </div>
   </div>
 </section>
 
@@ -333,13 +309,13 @@ fbq('track', 'PageView');
   <div class="wrap">
     <p class="eyebrow">Últimos informes</p>
     <h2 class="h2">Lo que está pasando ahora.</h2>
-    <p class="intro">Podés acceder a lecturas actualizadas sobre la agenda de hoy, en informes interactivos pensados para consultar al instante. Acceso reservado con contraseña.</p>
+    <p class="intro">Informes interactivos sobre la agenda de hoy, con acceso por contraseña.</p>
     <div class="inf-grid">
       <article class="inf">
         <div class="cover"><span class="kick">Benchmark digital · Colombia</span><h3>Petro vs.<br>De La Espriella</h3></div>
         <div class="body">
           <span class="meta">Del 1/9 al 25/11/2026</span>
-          <p>Cómo se posicionaron el expresidente y el nuevo presidente en redes: volumen, sentimiento, agenda, cuentas propias y conversación compartida.</p>
+          <p>Cómo se posicionaron en redes el expresidente y el nuevo presidente.</p>
           <a class="go" href="informes/benchmark-petro-delaespriella.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Ver informe</a>
         </div>
       </article>
@@ -347,7 +323,7 @@ fbq('track', 'PageView');
         <div class="cover"><span class="kick">Investigación · Argentina</span><h3>Scoring político Them!<br>Carrera hacia 2027</h3></div>
         <div class="body">
           <span class="meta">Del 1/10 al 30/11/2026 · Actualizado con la evolución del mes</span>
-          <p>El índice parte de la intención de voto de ocho consultoras y la corrige con lo que las encuestas no ven: piso, techo, rechazo, clima en redes, crecimiento digital e interés en Google.</p>
+          <p>Encuestas de ocho consultoras corregidas con lo que no ven: redes, rechazo y búsquedas.</p>
           <a class="go" href="informes/scoring-2027.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Ver informe</a>
         </div>
       </article>
@@ -355,188 +331,46 @@ fbq('track', 'PageView');
         <div class="cover"><span class="kick">Informe de impacto digital</span><h3>Atributos de imagen<br>Axel Kicillof</h3></div>
         <div class="body">
           <span class="meta">Del 1 al 31 de octubre de 2026</span>
-          <p>Qué atributos le asigna la conversación digital, cuáles logran alcance y aceptación, con qué se asocia su candidatura 2027 y su perfilamiento conceptual.</p>
+          <p>Qué atributos le asigna la conversación digital y cuáles logran alcance.</p>
           <a class="go" href="informes/kicillof-octubre-2026.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>Ver informe</a>
         </div>
       </article>
     </div>
-    <p class="inf-note">Cada informe se puede ver en la web o descargar en PDF con la misma contraseña. ¿No tenés la contraseña? <a href="#contacto">Pedila desde el formulario de contacto</a>.</p>
+    <p class="inf-note">¿No tenés la contraseña? <a href="#contacto">Pedila acá</a>.</p>
   </div>
 </section>
 
-<section id="que-hacemos" class="fuentes">
-  <div class="wrap">
-    <p class="eyebrow">Qué hacemos</p>
-    <h2 class="h2">Leemos la opinión pública desde todos sus ángulos.</h2>
-    <p class="intro">Trabajamos con redes sociales, encuestas de opinión, datos de gobierno abierto, resultados electorales, búsquedas y medios.</p>
-    <div class="src-grid">
-      <div class="src-main">
-        <div>
-          <h3>Redes sociales</h3>
-          <p>Conversación, comunidades, medios digitales y voces que mueven la agenda.</p>
-        </div>
-        <div class="redes"><span>Facebook</span><span>Instagram</span><span>TikTok</span><span>X</span><span>YouTube</span></div>
-      </div>
-      <div class="src"><h3>Encuestas de opinión</h3><p>Intención de voto, imagen, piso, techo y rechazo de distintas consultoras.</p></div>
-      <div class="src"><h3>Datos de gobierno abierto</h3><p>Presupuestos, indicadores y datos de gestión para contrastar el relato con los hechos.</p></div>
-      <div class="src"><h3>Resultados electorales</h3><p>Series históricas para validar nuestros métodos y leer tendencias.</p></div>
-      <div class="src"><h3>Búsquedas y medios</h3><p>Interés en Google y tono de la cobertura en medios de comunicación.</p></div>
-    </div>
-    <div class="pilares">
-      <div class="pilar"><span class="k" style="color:var(--blue)">Pulso</span><span class="q">Qué está pasando, ahora</span><p>Monitoreamos la conversación digital, detectamos tendencias y alertamos cuando un tema acelera su crecimiento.</p></div>
-      <div class="pilar"><span class="k" style="color:var(--violet)">Inteligencia</span><span class="q">Qué significa</span><p>Identificamos las principales narrativas de interés para nuestros clientes, los actores que concentran la interacción y las agendas que mueven medios y competidores.</p></div>
-      <div class="pilar"><span class="k" style="color:var(--plum)">Acción</span><span class="q">Qué hacer con eso</span><p>Con síntesis breves y accionables sobre los emergentes, proponemos las mejores estrategias de manejo de crisis e instalación de marcos narrativos.</p></div>
-    </div>
-  </div>
-</section>
 
 <section id="servicios" class="servicios">
   <div class="wrap">
     <p class="eyebrow">Servicios</p>
     <h2 class="h2">Monitoreo, informes e investigación.</h2>
-    <p class="intro">Tres formas de trabajar juntos, según el ritmo de cada decisión: la hora, la semana, el mes o la pregunta de fondo.</p>
+    <p class="intro">Para marcas, gobiernos, partidos y campañas.</p>
     <div class="svc-grid">
       <article class="svc">
         <header><span class="tag">Servicio continuo</span><h3>Monitoreo</h3><p>Seguimiento de la conversación al ritmo de la agenda.</p></header>
         <ul>
-          <li><b>Flash Report</b><span>Análisis sintético y rápido sobre un tema que escala: alcance, velocidad, focos y lectura inicial de sentimiento para entender escenarios.</span></li>
-          <li><b>Zoom</b><span>Radiografía en el momento de un ciclo de conversación: temas, actores, orientación y síntesis. Con Updates mientras el ciclo sigue vivo.</span></li>
-          <li><b>Resumen de agenda</b><span>Quiénes mueven la conversación y cómo quedó parada la gestión o la figura monitoreada, con conclusiones para la semana siguiente.</span></li>
+          <li><b>Flash Report</b></li>
+          <li><b>Zoom</b></li>
+          <li><b>Resumen de agenda</b></li>
         </ul>
       </article>
       <article class="svc">
         <header><span class="tag">En profundidad</span><h3>Informes</h3><p>Lectura completa de una figura, un conflicto o un espacio.</p></header>
         <ul>
-          <li><b>Informe de narrativas</b><span>Análisis profundo y cualitativo de marcos narrativos por conflicto, relación favorable/desfavorable y quién empuja cada uno: oficialismo, oposición, streamers, medios.</span></li>
-          <li><b>Informe de impacto digital</b><span>Cómo se ve a una figura o una marca: sentimiento, narrativas, atributos, líderes de opinión y próximos pasos.</span></li>
-          <li><b>Ranking de dirigentes</b><span>Actividad, engagement y alcance de los referentes de un espacio, normalizados por día y auditados cuenta por cuenta.</span></li>
+          <li><b>Informe de narrativas</b></li>
+          <li><b>Informe de impacto digital</b></li>
+          <li><b>Ranking de dirigentes</b></li>
         </ul>
       </article>
       <article class="svc">
         <header><span class="tag">A medida</span><h3>Investigación</h3><p>Estudios que cruzan fuentes para responder una pregunta de fondo.</p></header>
         <ul>
-          <li><b>Scoring político</b><span>Índice propio que parte de la intención de voto y la corrige con piso, techo, rechazo, clima en redes y búsquedas. Validado con la elección de 2023.</span></li>
-          <li><b>Mapa de ecosistema</b><span>Medios, páginas y viralizadores que amplifican una agenda: quién es quién, cuánto crecen y qué temas instalan.</span></li>
-          <li><b>Estudios a medida</b><span>Investigaciones que combinan redes, encuestas y datos de gobierno abierto para responder la pregunta de cada cliente.</span></li>
+          <li><b>Scoring político</b></li>
+          <li><b>Mapa de ecosistema</b></li>
+          <li><b>Estudios a medida</b></li>
         </ul>
       </article>
-    </div>
-  </div>
-</section>
-
-<section id="encuesta" class="encuesta">
-  <div class="wrap enc-wrap">
-    <div class="enc-side">
-      <p class="eyebrow">Encuesta abierta · Presidenciales 2027</p>
-      <h2 class="h2">Si las elecciones fueran hoy, ¿a quién votarías?</h2>
-      <p class="intro">Queremos escuchar a quienes visitan este sitio. Responder lleva menos de un minuto.</p>
-      <div class="aviso"><b>Es anónima.</b> No pedimos nombre, mail ni ningún dato que te identifique. Es un sondeo abierto: responde quien quiere, así que no es una muestra representativa de la población.</div>
-    </div>
-
-    <div>
-      <form class="enc" id="enc" name="intencion-voto-2027">
-        <p class="hp"><label>No completar <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-
-        <fieldset>
-          <legend>¿A quién votarías para presidente?<small>Las opciones aparecen en orden aleatorio.</small></legend>
-          <div class="opts" id="cands">
-            <label class="opt"><input type="radio" name="voto" value="Patricia Bullrich" required>Patricia Bullrich</label>
-            <label class="opt"><input type="radio" name="voto" value="Myriam Bregman">Myriam Bregman</label>
-            <label class="opt"><input type="radio" name="voto" value="Cristina Fernández de Kirchner">Cristina Fernández de Kirchner</label>
-            <label class="opt"><input type="radio" name="voto" value="Axel Kicillof">Axel Kicillof</label>
-            <label class="opt"><input type="radio" name="voto" value="Sergio Massa">Sergio Massa</label>
-            <label class="opt"><input type="radio" name="voto" value="Javier Milei">Javier Milei</label>
-            <label class="opt"><input type="radio" name="voto" value="Victoria Villarruel">Victoria Villarruel</label>
-          </div>
-          <div class="opts opts-fixed">
-            <label class="opt"><input type="radio" name="voto" value="Otro/a">Otro/a</label>
-            <label class="opt"><input type="radio" name="voto" value="En blanco / ninguno">En blanco / ninguno</label>
-            <label class="opt"><input type="radio" name="voto" value="Todavía no sé">Todavía no sé</label>
-          </div>
-        </fieldset>
-
-        <div class="field">
-          <label for="otro">Si elegiste Otro/a, ¿a quién?</label>
-          <input type="text" id="otro" name="otro" maxlength="60" autocomplete="off">
-        </div>
-
-        <fieldset>
-          <legend>¿Qué tan seguro/a estás de ese voto?</legend>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="seguridad" value="Seguro/a">Seguro/a</label>
-            <label class="opt"><input type="radio" name="seguridad" value="Podría cambiar">Podría cambiar</label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>¿A quién no votarías nunca?<small>Podés marcar más de una opción, o ninguna.</small></legend>
-          <div class="opts" id="rech">
-            <label class="opt"><input type="checkbox" value="Patricia Bullrich">Patricia Bullrich</label>
-            <label class="opt"><input type="checkbox" value="Myriam Bregman">Myriam Bregman</label>
-            <label class="opt"><input type="checkbox" value="Cristina Fernández de Kirchner">Cristina Fernández de Kirchner</label>
-            <label class="opt"><input type="checkbox" value="Axel Kicillof">Axel Kicillof</label>
-            <label class="opt"><input type="checkbox" value="Sergio Massa">Sergio Massa</label>
-            <label class="opt"><input type="checkbox" value="Javier Milei">Javier Milei</label>
-            <label class="opt"><input type="checkbox" value="Victoria Villarruel">Victoria Villarruel</label>
-          </div>
-          <input type="hidden" name="no_votaria" id="no_votaria" value="">
-        </fieldset>
-
-        <div class="row2">
-          <div class="field">
-            <label for="provincia">¿Dónde votás?</label>
-            <select id="provincia" name="provincia">
-              <option value="">Prefiero no decirlo</option>
-              <option>Buenos Aires</option><option>Ciudad de Buenos Aires</option><option>Catamarca</option><option>Chaco</option><option>Chubut</option><option>Córdoba</option><option>Corrientes</option><option>Entre Ríos</option><option>Formosa</option><option>Jujuy</option><option>La Pampa</option><option>La Rioja</option><option>Mendoza</option><option>Misiones</option><option>Neuquén</option><option>Río Negro</option><option>Salta</option><option>San Juan</option><option>San Luis</option><option>Santa Cruz</option><option>Santa Fe</option><option>Santiago del Estero</option><option>Tierra del Fuego</option><option>Tucumán</option><option>Voto desde el exterior</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="edad">Edad</label>
-            <select id="edad" name="edad">
-              <option value="">Prefiero no decirlo</option>
-              <option>16 a 24</option><option>25 a 34</option><option>35 a 49</option><option>50 a 64</option><option>65 o más</option>
-            </select>
-          </div>
-        </div>
-
-        <p class="enc-err" id="enc-err" role="alert"></p>
-        <div><button class="btn btn-ink" type="submit" id="enc-btn">Enviar respuesta</button></div>
-      </form>
-
-      <div class="enc-ok" id="enc-ok" role="status" tabindex="-1">
-        <h3>¡Gracias por responder!</h3>
-        <p>Tu respuesta quedó registrada de forma anónima.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="clientes">
-  <div class="wrap">
-    <p class="eyebrow">Para quién trabajamos</p>
-    <h2 class="h2">Marcas, gobiernos, partidos y campañas.</h2>
-    <div class="clientes-grid">
-      <div><h3>Marcas</h3><p>Reputación e imagen digital de marcas líderes: cómo se las percibe, frente a quién compiten y qué segmentos conversan sobre ellas.</p></div>
-      <div><h3>Gobierno</h3><p>Seguimiento de la gestión de entidades públicas y de sus crisis: cómo se lee cada anuncio, cada conflicto y cada vocero, día por día.</p></div>
-      <div><h3>Partidos</h3><p>Desempeño digital de sus dirigentes, comparación con otros espacios y mapa de quién amplifica a quién.</p></div>
-      <div><h3>Campañas</h3><p>Lectura rápida del ciclo electoral: qué mensajes traccionan de forma orgánica y dónde está el riesgo.</p></div>
-    </div>
-    <div class="trayectoria">
-      <strong>Diez años junto a marcas líderes y figuras políticas clave.</strong>
-      <p>Proyectos de posicionamiento y campaña en LATAM, Estados Unidos y Europa, formando y liderando los equipos que los llevaron adelante.</p>
-    </div>
-  </div>
-</section>
-
-<section id="mision" style="background:var(--wash)">
-  <div class="wrap mv">
-    <div>
-      <h2 style="color:var(--blue)">Misión</h2>
-      <p>Convertir datos en decisiones de comunicación. Cruzamos la conversación en redes con encuestas y datos públicos, identificamos qué narrativas están ganando y se lo entregamos a marcas líderes, gobiernos, partidos y campañas en reportes breves y accionables, con un método explícito que hace comparable cada lectura con la anterior.</p>
-    </div>
-    <div>
-      <h2 style="color:var(--plum)">Visión</h2>
-      <p>Ser la referencia en inteligencia de datos en América Latina, tanto para la comunicación política como para las marcas que lideran su categoría: el equipo al que se recurre cuando hay que entender rápido cómo se está leyendo un tema y qué hacer al respecto. Queremos que ninguna decisión de comunicación, pública o corporativa, se tome a ciegas frente a la conversación.</p>
     </div>
   </div>
 </section>
@@ -544,7 +378,7 @@ fbq('track', 'PageView');
 <section id="contacto" class="contacto">
   <div class="wrap">
     <h2>Relevamos lo que preocupa. Lo convertimos en decisiones.</h2>
-    <p class="ct-intro">Contanos qué necesitás y te respondemos por mail.</p>
+    <p class="ct-intro">Convertimos datos en decisiones de comunicación, con reportes breves, accionables y comparables mes a mes. Contanos qué necesitás y te respondemos por mail.</p>
     <form class="ct-f" id="ct" novalidate>
       <p class="hp"><label>No completar <input name="bot-field" id="ct-hp" tabindex="-1" autocomplete="off"></label></p>
       <div class="row2">
