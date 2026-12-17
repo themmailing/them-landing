@@ -157,6 +157,14 @@ form.enc legend small{display:block;font-weight:500;font-size:15px;color:var(--m
 .susc-list li{display:flex;gap:12px;align-items:flex-start;font-size:18px}
 .susc-list li::before{content:"";flex:none;width:10px;height:10px;margin-top:9px;border-radius:50%;background:#B321C8}
 .susc-f{background:#fff;color:var(--ink);border-radius:20px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.susc-datos{display:flex;flex-direction:column;gap:6px}
+.susc-datos label{font-weight:700;font-size:16px;margin-top:6px}
+.susc-datos input{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid #D9D9EC;border-radius:12px;color:var(--ink);width:100%;box-sizing:border-box}
+.susc-datos input:focus{outline:2px solid #6A35F0;border-color:#6A35F0}
+.susc-nota{font-size:15px;line-height:1.45;color:#45456B;margin:6px 0 0}
+.susc-nota a{color:#6A35F0;font-weight:700}
+.susc-err{display:none;color:#B3261E;font-size:15px;font-weight:700;margin:0}
+.susc-err.show{display:block}
 .susc-f h3{font-family:var(--display);font-weight:900;font-size:28px;margin:0}
 .field input[type=email],.field input[type=tel]{font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px;width:100%}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:var(--muted)}
@@ -296,6 +304,14 @@ fbq('track', 'PageView');
       </ul>
     </div>
     <div class="susc-f" id="susc">
+      <div class="susc-datos">
+        <label for="susc-mail">Mail donde querés recibir el Scoring</label>
+        <input type="email" id="susc-mail" autocomplete="email" inputmode="email" placeholder="tu@mail.com" maxlength="120">
+        <label for="susc-tel">WhatsApp</label>
+        <input type="tel" id="susc-tel" autocomplete="tel" inputmode="tel" placeholder="+54 9 11 1234-5678" maxlength="30">
+        <p class="susc-nota">Si no completás estos datos, se te enviará el Scoring a tu mail asociado a la plataforma de pago. Si no recibís la información, <a href="#contacto">contactanos</a>.</p>
+        <p class="susc-err" id="susc-err" role="alert"></p>
+      </div>
       <div><a class="btn btn-ink" style="display:flex;width:100%;justify-content:center;box-sizing:border-box" id="susc-btn" href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=bbb000195d8444888bb310823fd0d804" rel="noopener">Suscribirme al Scoring</a></div>
       <p class="susc-fine">$15.000 por mes, precio fundador durante 3 meses. Pago seguro en Mercado Pago con tarjeta de crédito, débito o dinero en cuenta. Apenas se aprueba, te llega el mail de bienvenida con el acceso a la comunidad. El cobro es automático cada mes y podés cancelar cuando quieras desde Mercado Pago.</p>
     </div>
@@ -477,6 +493,24 @@ var THEM_WEBAPP = 'https://script.google.com/macros/s/AKfycbxm5wt1jPLW72ZddCf96A
 (function(){
   var b = document.getElementById('susc-btn'); if (!b) return;
   b.addEventListener('click', function(){ try { if (window.fbq) fbq('track', 'InitiateCheckout'); } catch(e) {} });
+  // Mail y WhatsApp donde quiere recibir el Scoring: se guardan antes de ir a Mercado Pago
+  var mail = document.getElementById('susc-mail'), tel = document.getElementById('susc-tel'), err = document.getElementById('susc-err');
+  b.addEventListener('click', function(ev){
+    var m = mail.value.trim(), t = tel.value.trim();
+    err.classList.remove('show');
+    if (!m && !t) return;                                  // sin datos: va directo a Mercado Pago
+    if (m && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { ev.preventDefault(); err.textContent = 'Revisá el mail: parece que está incompleto.'; err.classList.add('show'); mail.focus(); return; }
+    if (t && t.replace(/\D/g, '').length < 8) { ev.preventDefault(); err.textContent = 'Revisá el número de WhatsApp: parece que está incompleto.'; err.classList.add('show'); tel.focus(); return; }
+    ev.preventDefault();
+    var ref = 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    try { localStorage.setItem('them-susc', JSON.stringify({ ref: ref, email: m, telefono: t })); } catch(e) {}
+    var destino = b.href, listo = false;
+    function ir(){ if (listo) return; listo = true; location.href = destino; }
+    b.textContent = 'Un segundo…';
+    fetch(THEM_WEBAPP, { method:'POST', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ accion:'presuscripcion', ref: ref, email: m, telefono: t }) }).then(ir, ir);
+    setTimeout(ir, 4000);
+  });
 })();
 </script>
 <script>

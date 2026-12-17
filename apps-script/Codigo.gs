@@ -46,7 +46,8 @@ var AVISOS_POR_MAIL = {
 
 var HOJAS = {
   SUSC: { nombre: 'Suscriptores', cols: ['preapproval_id', 'fecha_alta', 'nombre', 'email', 'estado_mp', 'semaforo',
-    'cobros_aprobados', 'ultimo_cobro', 'proximo_cobro', 'bienvenida_enviada', 'renovacion_enviada', 'aviso_problema', 'notas'] },
+    'cobros_aprobados', 'ultimo_cobro', 'proximo_cobro', 'bienvenida_enviada', 'renovacion_enviada', 'aviso_problema', 'notas', 'telefono', 'email_mercadopago'] },
+  DATOS: { nombre: 'Datos de envío', cols: ['ref', 'fecha', 'email', 'telefono', 'preapproval_id'] },
   COBROS: { nombre: 'Cobros', cols: ['payment_id', 'preapproval_id', 'fecha', 'monto', 'estado', 'email', 'nombre'] },
   INFORMES: { nombre: 'Informes', cols: ['informe_id', 'mes', 'titulo', 'html_id', 'pdf_id', 'pdf_celular_id',
     'destacados', 'fecha_envio', 'enviados'] },
@@ -93,6 +94,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Revisar Mercado Pago ahora', 'revisarSuscripciones')
     .addItem('Ver el mail de bienvenida (te llega a vos)', 'probarMailBienvenida')
+    .addItem('Diagnóstico de suscripciones', 'diagnosticoSuscripciones')
     .addToUi();
 }
 
@@ -109,6 +111,8 @@ function doPost(e) {
     if (body.accion === 'encuesta') return json_(guardarEncuesta_(body));
     if (body.accion === 'contacto') return json_(guardarContacto_(body));
     if (body.accion === 'acceso') return json_(acceso_(body));
+    if (body.accion === 'presuscripcion') return json_(guardarDatosEnvio_(body));
+    if (body.accion === 'vincular') return json_(vincular_(body));
 
     // Aviso (webhook) de Mercado Pago
     var tipo = body.type || body.topic || p.type || p.topic || '';
@@ -213,7 +217,7 @@ function nuevoCodigo_() {
 // 4) ENVÍO MENSUAL DEL SCORING (menú)
 // =================================================================
 function abrirEnvio() {
-  var t = HtmlService.createTemplateFromFile('Envio');
+  var t = HtmlService.createTemplate(ENVIO_HTML);
   t.activos = suscriptoresActivos_().length;
   SpreadsheetApp.getUi().showModalDialog(t.evaluate().setWidth(560).setHeight(680), 'Enviar Scoring del mes');
 }
@@ -248,8 +252,10 @@ function enviarScoring(form, modo) {
       } catch (err) { errores.push(s.email); }
     });
     var hi = hoja_('INFORMES'), fi = buscarFila_(hi, datos.informe_id), I = indices_(HOJAS.INFORMES.cols);
-    hi.getRange(fi, I.fecha_envio + 1).setValue(new Date());
-    hi.getRange(fi, I.enviados + 1).setValue((Number(hi.getRange(fi, I.enviados + 1).getValue()) || 0) + enviados);
+    if (fi) {
+      hi.getRange(fi, I.fecha_envio + 1).setValue(new Date());
+      hi.getRange(fi, I.enviados + 1).setValue((Number(hi.getRange(fi, I.enviados + 1).getValue()) || 0) + enviados);
+    }
     var msg = 'Listo: se envió a ' + enviados + ' suscriptor(es).';
     if (enviados || errores.length) evento_('Scoring enviado', datos.mes + ' · enviado a ' + enviados + ' suscriptor(es)', {
       'Informe': datos.mes + ' · ' + datos.titulo, 'Enviados': enviados, 'Con error': errores.join(', ') || 'ninguno'
@@ -275,20 +281,24 @@ function validarEnvio_(f) {
     try { DriveApp.getFileById(d[x[0]]).getName(); }
     catch (e) { throw new Error('No puedo abrir el ' + x[1] + '. Revisá que el link sea de un archivo de tu Drive.'); }
   });
-  d.informe_id = d.mes.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  d.informe_id = 'inf-' + d.mes.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   return d;
 }
 
 function guardarInforme_(d) {
-  var h = hoja_('INFORMES'), fila = buscarFila_(h, d.informe_id), I = indices_(HOJAS.INFORMES.cols);
+  var h = hoja_('INFORMES');
+  h.getRange('A:A').setNumberFormat('@');   // el id queda como texto (que la Sheet no lo convierta en fecha o número)
+  var fila = buscarFila_(h, d.informe_id), I = indices_(HOJAS.INFORMES.cols);
   var previo = fila ? h.getRange(fila, 1, 1, HOJAS.INFORMES.cols.length).getValues()[0] : null;
   var row = [d.informe_id, d.mes, d.titulo, d.html_id, d.pdf_id, d.pdf_celular_id, d.destacados.join('\n'),
     previo ? previo[I.fecha_envio] : '', previo ? previo[I.enviados] : 0].map(seguro_);
   if (fila) h.getRange(fila, 1, 1, row.length).setValues([row]); else h.appendRow(row);
+  SpreadsheetApp.flush();
 }
 
 function crearCodigo_(informeId, preapprovalId, email, nombre) {
   var h = hoja_('CODIGOS'), codigo;
+  h.getRange('A:C').setNumberFormat('@');   // código, informe y suscriptor siempre como texto
   do { codigo = nuevoCodigo_(); } while (buscarFila_(h, codigo));
   h.appendRow([codigo, informeId, preapprovalId, email, nombre, new Date(), 0, ''].map(seguro_));
   return codigo;
@@ -358,7 +368,15 @@ function procesarSuscripcion_(s) {
 
   var nombre = [s.payer_first_name, s.payer_last_name].filter(function (x) { return x; }).join(' ');
   if (nombre) d[S.nombre] = nombre;
-  if (s.payer_email && !d[S.email]) d[S.email] = s.payer_email;
+  if (s.payer_email) d[S.email_mercadopago] = s.payer_email;
+  // Mail y WhatsApp que cargó en la landing: mandan sobre el mail de Mercado Pago
+  var datosEnvio = datosEnvio_(s);
+  if (datosEnvio && esMail_(datosEnvio.email)) d[S.email] = datosEnvio.email;
+  if (datosEnvio && datosEnvio.telefono) d[S.telefono] = datosEnvio.telefono;
+  if (s.payer_email && !d[S.email] && !datosEnvio) d[S.email] = s.payer_email;
+  // Si no cargó datos, espera 30 minutos antes de usar el mail de Mercado Pago (por si los datos llegan un poco después)
+  var creada = s.date_created ? new Date(s.date_created).getTime() : 0;
+  var puedeEnviar = !!(datosEnvio && esMail_(datosEnvio.email)) || (creada && Date.now() - creada > 30 * 60 * 1000);
   d[S.estado_mp] = s.status || '';
   var semaforo = (s.summarized && s.summarized.semaphore) || '';
   d[S.semaforo] = semaforo;
@@ -370,7 +388,7 @@ function procesarSuscripcion_(s) {
   d[S.cobros_aprobados] = cobros.cantidad;
   if (cobros.ultimo) d[S.ultimo_cobro] = cobros.ultimo;
 
-  if (cobros.cantidad >= 1 && !d[S.bienvenida_enviada] && esMail_(d[S.email])) {
+  if (cobros.cantidad >= 1 && !d[S.bienvenida_enviada] && esMail_(d[S.email]) && puedeEnviar) {
     mailBienvenida_(d[S.email], d[S.nombre]);
     d[S.bienvenida_enviada] = new Date();
     var envio = enviarUltimoScoring_(s.id, d[S.email], d[S.nombre]);
@@ -510,6 +528,7 @@ function mailScoring_(email, nombre, codigo, d, mesPlan) {
 function avisar_(asunto, texto, d, S) {
   var tipo = /^Nuevo suscriptor/.test(asunto) ? 'Nuevo suscriptor' : 'Problema con suscripción';
   evento_(tipo, asunto.replace(/^Nuevo suscriptor:\s*/, ''), { 'Qué pasó': texto, 'Nombre': d[S.nombre], 'Mail': d[S.email],
+    'WhatsApp': d[S.telefono] || 'no lo cargó', 'Mail de Mercado Pago': d[S.email_mercadopago],
     'Estado en Mercado Pago': d[S.estado_mp], 'Cobros aprobados': d[S.cobros_aprobados] });
 }
 
@@ -585,8 +604,8 @@ function libro_() {
 
 function hoja_(clave) {
   var ss = libro_(), def = HOJAS[clave], h = ss.getSheetByName(def.nombre);
-  if (!h) {
-    h = ss.insertSheet(def.nombre);
+  if (!h) h = ss.insertSheet(def.nombre);
+  if (h.getLastRow() === 0 || h.getLastColumn() < def.cols.length) {   // pestaña nueva, vacía o con columnas nuevas: pone los encabezados
     h.getRange(1, 1, 1, def.cols.length).setValues([def.cols]).setFontWeight('bold').setBackground('#14143A').setFontColor('#ffffff');
     h.setFrozenRows(1);
   }
@@ -627,4 +646,103 @@ function marcarActualesComoBienvenidos() {
 function probarMailBienvenida() {
   mailBienvenida_(AJUSTES.MAIL_AVISOS, 'Gissy Prueba');
   SpreadsheetApp.getActiveSpreadsheet().toast('Te mandé el mail de bienvenida a ' + AJUSTES.MAIL_AVISOS, 'Them!', 6);
+}
+
+
+// =================================================================
+// FORMULARIO DE ENVÍO DEL SCORING (antes estaba en Envio.html)
+// =================================================================
+var ENVIO_HTML = "<!DOCTYPE html>\n<html>\n<head>\n<base target=\"_top\">\n<style>\n  body{font-family:Arial,Helvetica,sans-serif;color:#14143A;font-size:14px;margin:0;padding:4px 6px}\n  p.intro{margin:0 0 14px;color:#45456B}\n  .activos{background:#F3F3FB;border-radius:10px;padding:10px 12px;margin-bottom:14px}\n  label{display:block;font-weight:700;margin:12px 0 4px}\n  label small{font-weight:400;color:#45456B}\n  input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1.5px solid #D9D9EC;border-radius:8px}\n  input:focus,textarea:focus{outline:2px solid #6A35F0}\n  .row{display:flex;gap:10px}.row>div{flex:1}\n  .btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}\n  button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:11px 18px;cursor:pointer}\n  .b1{background:#fff;border:2px solid #14143A;color:#14143A}\n  .b2{background:#14143A;color:#fff}\n  button:disabled{opacity:.5;cursor:default}\n  #msg{margin-top:14px;padding:10px 12px;border-radius:8px;display:none}\n  #msg.ok{display:block;background:#E8F7EE;color:#14532D}\n  #msg.err{display:block;background:#FDECEC;color:#8A1C1C}\n<\/style>\n<\/head>\n<body>\n  <p class=\"intro\">Subí el informe a tu Drive, pegá los links acá y mandate una prueba primero.<\/p>\n  <div class=\"activos\">Suscriptores activos hoy: <b><?= activos ?><\/b><\/div>\n  <form id=\"f\">\n    <div class=\"row\">\n      <div><label>Mes <small>(ej. Diciembre 2026)<\/small><\/label><input name=\"mes\" required><\/div>\n    <\/div>\n    <label>Título del informe<\/label><input name=\"titulo\" required placeholder=\"Carrera hacia 2027: quién crece y quién se estanca\">\n    <label>Link de Drive del informe HTML<\/label><input name=\"html\" required placeholder=\"https://drive.google.com/file/d/...\">\n    <div class=\"row\">\n      <div><label>Link del PDF <small>(opcional)<\/small><\/label><input name=\"pdf\"><\/div>\n      <div><label>PDF para celular <small>(opcional)<\/small><\/label><input name=\"pdf_celular\"><\/div>\n    <\/div>\n    <label>Lo más destacado del mes <small>(hasta 3 líneas, opcional)<\/small><\/label>\n    <input name=\"d1\"><input name=\"d2\" style=\"margin-top:6px\"><input name=\"d3\" style=\"margin-top:6px\">\n    <div class=\"btns\">\n      <button type=\"button\" class=\"b1\" id=\"prueba\">1 · Mandarme una prueba<\/button>\n      <button type=\"button\" class=\"b2\" id=\"todos\">2 · Enviar a todos<\/button>\n    <\/div>\n  <\/form>\n  <div id=\"msg\"><\/div>\n<script>\n  var f = document.getElementById('f'), msg = document.getElementById('msg');\n  var bp = document.getElementById('prueba'), bt = document.getElementById('todos');\n  function datos(){ var o = {}; Array.prototype.forEach.call(f.elements, function(e){ if (e.name) o[e.name] = e.value; }); return o; }\n  function estado(texto, ok){ msg.className = ok ? 'ok' : 'err'; msg.textContent = texto; bp.disabled = bt.disabled = false; }\n  function correr(modo){\n    if (!f.reportValidity()) return;\n    if (modo === 'todos' && !confirm('¿Enviar el Scoring a todos los suscriptores activos (<?= activos ?>)?')) return;\n    bp.disabled = bt.disabled = true; msg.className = 'ok'; msg.textContent = modo === 'todos' ? 'Enviando…' : 'Mandando la prueba…';\n    google.script.run.withSuccessHandler(function(t){ estado(t, true); })\n      .withFailureHandler(function(e){ estado(e.message || String(e), false); })\n      .enviarScoring(datos(), modo);\n  }\n  bp.onclick = function(){ correr('prueba'); };\n  bt.onclick = function(){ correr('todos'); };\n<\/script>\n<\/body>\n<\/html>\n";
+
+/** Menú Them! → Diagnóstico de suscripciones: muestra qué ve el sistema en Mercado Pago. */
+function diagnosticoSuscripciones() {
+  var props = PropertiesService.getScriptProperties(), L = [];
+  var token = props.getProperty('MP_ACCESS_TOKEN') || '', plan = props.getProperty('MP_PLAN_ID') || '';
+  L.push('Token de Mercado Pago: ' + (!token ? 'FALTA' : token.indexOf('TEST-') === 0 ? 'es de PRUEBA (TEST-): no ve suscripciones reales' : 'cargado'));
+  L.push('Plan configurado: ' + (plan || 'FALTA'));
+  var trig = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'revisarSuscripciones'; }).length;
+  L.push('Revisión automática cada 10 min: ' + (trig ? 'activa' : 'NO ESTÁ ACTIVA (ejecutá configurar)'));
+  if (token && plan) {
+    var pl = mp_('/preapproval_plan/' + encodeURIComponent(plan));
+    var vuelta = pl && pl.back_url ? pl.back_url : '(no se pudo leer)';
+    L.push('Página de retorno del plan: ' + vuelta + (/gracias-suscripcion/.test(vuelta) ? '  ✔ correcta' : '  ✘ debería ser https://them-landing.web.app/gracias-suscripcion.html'));
+  }
+  L.push('');
+  if (token) {
+    var r = UrlFetchApp.fetch('https://api.mercadopago.com/preapproval/search?limit=20&sort=date_created:desc',
+      { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+    if (r.getResponseCode() >= 300) {
+      L.push('Mercado Pago respondió error ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+    } else {
+      var res = JSON.parse(r.getContentText()).results || [];
+      L.push('Últimas suscripciones en tu cuenta de Mercado Pago (' + res.length + '):');
+      res.forEach(function (x) {
+        L.push('• ' + Utilities.formatDate(new Date(x.date_created), 'America/Argentina/Buenos_Aires', 'dd/MM HH:mm') + ' · ' +
+          ([x.payer_first_name, x.payer_last_name].filter(String).join(' ') || x.payer_email || 'sin nombre') +
+          ' · estado: ' + x.status + ' · ' + (x.preapproval_plan_id === plan ? 'plan OK' : 'OTRO PLAN: ' + (x.preapproval_plan_id || 'sin plan')));
+      });
+    }
+  }
+  SpreadsheetApp.getUi().alert('Diagnóstico Them!', L.join('\n'), SpreadsheetApp.getUi().ButtonSet.OK);
+}
+
+// =================================================================
+// DATOS DE ENVÍO (mail y WhatsApp que carga en la landing antes de pagar)
+// =================================================================
+function guardarDatosEnvio_(b) {
+  var ref = corta_(b.ref, 40), email = corta_(b.email, 120), tel = corta_(b.telefono, 30);
+  if (!/^R[a-z0-9]{6,30}$/.test(ref)) return { ok: false };
+  if (email && !esMail_(email)) email = '';
+  if (!email && !tel) return { ok: false };
+  var h = hoja_('DATOS');
+  h.getRange('E:E').setNumberFormat('@');
+  if (buscarFila_(h, ref)) return { ok: true };
+  h.appendRow([ref, new Date(), email, tel, ''].map(seguro_));
+  return { ok: true };
+}
+
+/** Lo llama la página de gracias con el id de la suscripción que devuelve Mercado Pago. */
+function vincular_(b) {
+  var ref = corta_(b.ref, 40), id = corta_(b.preapproval_id, 60);
+  if (!/^R[a-z0-9]{6,30}$/.test(ref) || !/^[A-Za-z0-9]{10,60}$/.test(id)) return { ok: false };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { ok: false };
+  try {
+    var h = hoja_('DATOS'), D = indices_(HOJAS.DATOS.cols), fila = buscarFila_(h, ref);
+    if (!fila) return { ok: false };
+    var filas = h.getRange(2, 1, h.getLastRow() - 1, HOJAS.DATOS.cols.length).getValues();
+    var yaUsado = filas.some(function (r, i) { return i + 2 !== fila && String(r[D.preapproval_id]) === id; });
+    var actual = String(filas[fila - 2][D.preapproval_id] || '');
+    if (yaUsado || (actual && actual !== id)) return { ok: false };
+    var s = mp_('/preapproval/' + encodeURIComponent(id));
+    if (!s || !s.id) return { ok: false };
+    // La suscripción tiene que ser de hasta 6 horas después de que cargó los datos
+    var t = new Date(filas[fila - 2][D.fecha]).getTime(), c = new Date(s.date_created).getTime();
+    if (!(c >= t - 10 * 60 * 1000 && c <= t + 6 * 3600 * 1000)) return { ok: false };
+    h.getRange(fila, D.preapproval_id + 1).setValue(id);
+    procesarSuscripcion_(s);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+/** Busca el mail y WhatsApp que cargó esta suscripción. Si no volvió a la página de gracias, lo empareja por horario. */
+function datosEnvio_(s) {
+  var h = hoja_('DATOS'), D = indices_(HOJAS.DATOS.cols);
+  if (h.getLastRow() < 2) return null;
+  var filas = h.getRange(2, 1, h.getLastRow() - 1, HOJAS.DATOS.cols.length).getValues();
+  for (var i = 0; i < filas.length; i++) {
+    if (String(filas[i][D.preapproval_id]) === String(s.id)) return { email: String(filas[i][D.email] || ''), telefono: String(filas[i][D.telefono] || '') };
+  }
+  // Emparejamiento por horario: un único registro sin vincular entre 3 horas antes y 15 minutos después de la suscripción
+  var c = s.date_created ? new Date(s.date_created).getTime() : 0;
+  if (!c) return null;
+  var cand = [];
+  filas.forEach(function (r, j) {
+    var t = new Date(r[D.fecha]).getTime();
+    if (!r[D.preapproval_id] && t >= c - 3 * 3600 * 1000 && t <= c + 15 * 60 * 1000) cand.push(j);
+  });
+  if (cand.length !== 1) return null;
+  var r = filas[cand[0]];
+  h.getRange(cand[0] + 2, D.preapproval_id + 1).setValue(String(s.id));
+  return { email: String(r[D.email] || ''), telefono: String(r[D.telefono] || '') };
 }
