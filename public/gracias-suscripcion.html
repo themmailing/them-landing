@@ -59,9 +59,10 @@ fbq('track', 'Subscribe');
   var THEM_WEBAPP = 'https://script.google.com/macros/s/AKfycbxm5wt1jPLW72ZddCf96AP3IfBXBxpsMdMwwpcRmCMH02ydzCH7yrqdnFc6CfxmUZ4y/exec';
   var q = new URLSearchParams(location.search), id = q.get('preapproval_id') || '', datos = null;
   try { datos = JSON.parse(localStorage.getItem('them-susc') || 'null'); } catch(e) {}
-  if (!id || !datos || !datos.ref) return;
+  if (!id) return;
+  // Avisa al sistema apenas vuelve de Mercado Pago, así la bienvenida y el Scoring salen en el momento
   fetch(THEM_WEBAPP, { method:'POST', keepalive:true, headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({ accion:'vincular', ref: datos.ref, preapproval_id: id }) })
+    body: JSON.stringify({ accion:'vincular', ref: (datos && datos.ref) || '', preapproval_id: id }) })
     .then(function(r){ return r.json(); })
     .then(function(r){ if (r && r.ok) { try { localStorage.removeItem('them-susc'); } catch(e) {} } })
     .catch(function(){});

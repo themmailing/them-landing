@@ -374,9 +374,6 @@ function procesarSuscripcion_(s) {
   if (datosEnvio && esMail_(datosEnvio.email)) d[S.email] = datosEnvio.email;
   if (datosEnvio && datosEnvio.telefono) d[S.telefono] = datosEnvio.telefono;
   if (s.payer_email && !d[S.email] && !datosEnvio) d[S.email] = s.payer_email;
-  // Si no cargó datos, espera 30 minutos antes de usar el mail de Mercado Pago (por si los datos llegan un poco después)
-  var creada = s.date_created ? new Date(s.date_created).getTime() : 0;
-  var puedeEnviar = !!(datosEnvio && esMail_(datosEnvio.email)) || (creada && Date.now() - creada > 30 * 60 * 1000);
   d[S.estado_mp] = s.status || '';
   var semaforo = (s.summarized && s.summarized.semaphore) || '';
   d[S.semaforo] = semaforo;
@@ -388,11 +385,12 @@ function procesarSuscripcion_(s) {
   d[S.cobros_aprobados] = cobros.cantidad;
   if (cobros.ultimo) d[S.ultimo_cobro] = cobros.ultimo;
 
-  if (cobros.cantidad >= 1 && !d[S.bienvenida_enviada] && esMail_(d[S.email]) && puedeEnviar) {
+  // Bienvenida y Scoring apenas la suscripción queda activa (no espera a que Mercado Pago registre el cobro)
+  if ((s.status === 'authorized' || cobros.cantidad >= 1) && !d[S.bienvenida_enviada] && esMail_(d[S.email])) {
     mailBienvenida_(d[S.email], d[S.nombre]);
     d[S.bienvenida_enviada] = new Date();
     var envio = enviarUltimoScoring_(s.id, d[S.email], d[S.nombre]);
-    avisar_('Nuevo suscriptor: ' + (d[S.nombre] || d[S.email]), 'Se aprobó el pago y ya le llegó el mail de bienvenida con el link a la comunidad. ' +
+    avisar_('Nuevo suscriptor: ' + (d[S.nombre] || d[S.email]), 'La suscripción quedó activa y ya le llegó el mail de bienvenida con el link a la comunidad. ' +
       (envio ? 'También le mandamos el Scoring de ' + envio + ' con su código.' : 'Todavía no hay ningún Scoring cargado para mandarle: usá Them! → Enviar Scoring del mes.'), d, S);
   }
 
@@ -482,7 +480,7 @@ function registrarCobros_(preapprovalId, d, S) {
 function mailBienvenida_(email, nombre) {
   enviar_(email, '¡Bienvenido/a al Plan Fundadores de Them! 🎉', marco_(null,
     '<h1 style="font-size:24px;margin:0 0 14px">' + saludo_(nombre) + '</h1>' +
-    '<p style="margin:0 0 14px">Tu pago se aprobó y ya sos parte del <b>' + esc_(AJUSTES.NOMBRE_PLAN) + '</b>.</p>' +
+    '<p style="margin:0 0 14px">Tu suscripción está activa y ya sos parte del <b>' + esc_(AJUSTES.NOMBRE_PLAN) + '</b>.</p>' +
     '<p style="margin:0">Publicamos cada informe en nuestra comunidad de WhatsApp. Sumate desde acá:</p>' +
     boton_('Unirme a la comunidad', AJUSTES.COMUNIDAD_URL) +
     '<p style="margin:0 0 14px">Además, cada mes te llega por mail el Scoring con tu código de acceso personal. ' +
@@ -704,10 +702,16 @@ function guardarDatosEnvio_(b) {
 /** Lo llama la página de gracias con el id de la suscripción que devuelve Mercado Pago. */
 function vincular_(b) {
   var ref = corta_(b.ref, 40), id = corta_(b.preapproval_id, 60);
-  if (!/^R[a-z0-9]{6,30}$/.test(ref) || !/^[A-Za-z0-9]{10,60}$/.test(id)) return { ok: false };
+  if (!/^[A-Za-z0-9]{10,60}$/.test(id)) return { ok: false };
   var lock = LockService.getScriptLock();
-  if (!lock.tryLock(20000)) return { ok: false };
+  if (!lock.tryLock(25000)) return { ok: false };
   try {
+    if (!/^R[a-z0-9]{6,30}$/.test(ref)) {             // volvió de Mercado Pago sin datos cargados: se procesa ya
+      var sola = mp_('/preapproval/' + encodeURIComponent(id));
+      if (!sola || !sola.id) return { ok: false };
+      procesarSuscripcion_(sola);
+      return { ok: true };
+    }
     var h = hoja_('DATOS'), D = indices_(HOJAS.DATOS.cols), fila = buscarFila_(h, ref);
     if (!fila) return { ok: false };
     var filas = h.getRange(2, 1, h.getLastRow() - 1, HOJAS.DATOS.cols.length).getValues();
