@@ -25,7 +25,7 @@ var AJUSTES = {
   MAIL_AVISOS: 'them.mailing@gmail.com',      // a dónde te llegan los avisos de cada evento y las pruebas
   RESPONDER_A: 'them.mailing@gmail.com',   // a dónde responde el suscriptor
   COMUNIDAD_URL: 'https://chat.whatsapp.com/JmEzEWiD9uaEtqinNJP2Cv',
-  SITIO_URL: 'https://them-landing.web.app',  // cambialo por tu dominio cuando lo conectes
+  SITIO_URL: 'https://themsocialdata.com.ar',
   MESES_PLAN: 3,
   NOMBRE_PLAN: 'Plan Fundadores · Scoring político Them!'
 };
@@ -665,7 +665,7 @@ function diagnosticoSuscripciones() {
   if (token && plan) {
     var pl = mp_('/preapproval_plan/' + encodeURIComponent(plan));
     var vuelta = pl && pl.back_url ? pl.back_url : '(no se pudo leer)';
-    L.push('Página de retorno del plan: ' + vuelta + (/gracias-suscripcion/.test(vuelta) ? '  ✔ correcta' : '  ✘ debería ser https://them-landing.web.app/gracias-suscripcion.html'));
+    L.push('Página de retorno del plan: ' + vuelta + (/gracias-suscripcion/.test(vuelta) ? '  ✔ correcta' : '  ✘ debería ser https://themsocialdata.com.ar/gracias-suscripcion.html'));
   }
   L.push('');
   if (token) {

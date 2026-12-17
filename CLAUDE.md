@@ -26,7 +26,7 @@ Tipografías: Nunito 900 (títulos), Barlow (texto). Claim: "Pulso. Inteligencia
 1. Hacer el cambio en `public/`.
 2. Probar localmente: `python3 -m http.server --directory public` + Playwright (captura en compu 1280px y celular 390px; sin errores de consola).
 3. Mandarle las capturas a Gissy y esperar su OK.
-4. Commit con mensaje en castellano y push a `main`. A los 1–2 minutos está publicado en https://them-landing.web.app (y en el dominio).
+4. Commit con mensaje en castellano y push a `main`. A los 1–2 minutos está publicado en https://themsocialdata.com.ar (y en https://them-landing.web.app).
 5. Si falla la publicación, revisar la pestaña Actions del repo.
 
 ## Agregar un informe a "Últimos informes"
