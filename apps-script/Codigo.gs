@@ -373,7 +373,9 @@ function procesarSuscripcion_(s) {
   if (cobros.cantidad >= 1 && !d[S.bienvenida_enviada] && esMail_(d[S.email])) {
     mailBienvenida_(d[S.email], d[S.nombre]);
     d[S.bienvenida_enviada] = new Date();
-    avisar_('Nuevo suscriptor: ' + (d[S.nombre] || d[S.email]), 'Se aprobó el pago y ya le llegó el mail de bienvenida con el link a la comunidad.', d, S);
+    var envio = enviarUltimoScoring_(s.id, d[S.email], d[S.nombre]);
+    avisar_('Nuevo suscriptor: ' + (d[S.nombre] || d[S.email]), 'Se aprobó el pago y ya le llegó el mail de bienvenida con el link a la comunidad. ' +
+      (envio ? 'También le mandamos el Scoring de ' + envio + ' con su código.' : 'Todavía no hay ningún Scoring cargado para mandarle: usá Them! → Enviar Scoring del mes.'), d, S);
   }
 
   if (cobros.cantidad >= AJUSTES.MESES_PLAN && !d[S.renovacion_enviada] && esMail_(d[S.email])) {
@@ -394,6 +396,32 @@ function procesarSuscripcion_(s) {
 
   var salida = d.map(seguro_);
   if (fila) hs.getRange(fila, 1, 1, salida.length).setValues([salida]); else hs.appendRow(salida);
+}
+
+/** Le manda al suscriptor nuevo el último Scoring cargado (si hay uno y todavía no lo recibió). Devuelve el mes o ''. */
+function enviarUltimoScoring_(preapprovalId, email, nombre) {
+  try {
+    var hi = hoja_('INFORMES'), I = indices_(HOJAS.INFORMES.cols);
+    if (hi.getLastRow() < 2 || !esMail_(email)) return '';
+    var filas = hi.getRange(2, 1, hi.getLastRow() - 1, HOJAS.INFORMES.cols.length).getValues()
+      .filter(function (r) { return r[I.informe_id] && r[I.html_id]; });
+    if (!filas.length) return '';
+    var r = filas[filas.length - 1];
+    var hc = hoja_('CODIGOS'), C = indices_(HOJAS.CODIGOS.cols);
+    if (hc.getLastRow() > 1) {
+      var ya = hc.getRange(2, 1, hc.getLastRow() - 1, HOJAS.CODIGOS.cols.length).getValues().some(function (c) {
+        return c[C.informe_id] === r[I.informe_id] && String(c[C.preapproval_id]) === String(preapprovalId);
+      });
+      if (ya) return '';
+    }
+    var datos = { informe_id: r[I.informe_id], mes: String(r[I.mes]), titulo: String(r[I.titulo]),
+      destacados: String(r[I.destacados] || '').split('\n').filter(String) };
+    var cod = crearCodigo_(datos.informe_id, preapprovalId, email, nombre);
+    mailScoring_(email, nombre, cod, datos, 1);
+    var fi = buscarFila_(hi, datos.informe_id);
+    if (fi) hi.getRange(fi, I.enviados + 1).setValue((Number(r[I.enviados]) || 0) + 1);
+    return datos.mes;
+  } catch (e) { console.error(e); return ''; }
 }
 
 function registrarCobros_(preapprovalId, d, S) {
