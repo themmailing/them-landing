@@ -272,6 +272,24 @@ form.ct-f{background:#fff;color:var(--ink);border-radius:20px;padding:32px;displ
 }
 @media (min-width:701px){.inf-hint{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
+
+/* Portada: celular con el Scoring */
+header.hero .wrap{position:relative}
+.hero-visual{display:none}
+@media (min-width:1000px){
+  .hero-visual{display:block;position:absolute;right:40px;top:120px;width:300px;transform:rotate(6deg);pointer-events:none}
+  .hero-body{max-width:640px}
+  .stats{max-width:640px}
+}
+.phone{border-radius:38px;padding:10px;background:#0E0E2A;box-shadow:0 40px 90px rgba(20,20,58,.55),0 0 0 2px rgba(255,255,255,.18) inset}
+.phone img{display:block;width:100%;height:auto;max-height:560px;object-fit:cover;object-position:top;border-radius:30px;background:#fff}
+/* Tapas de informes */
+.inf .cover{background:linear-gradient(180deg,rgba(20,20,58,.35),rgba(20,20,58,.88)),var(--img,none) center top/cover no-repeat,var(--night)}
+.inf .cover::after{opacity:.35}
+/* Íconos de servicios */
+.svc-ic{display:inline-flex;width:48px;height:48px;border-radius:14px;align-items:center;justify-content:center;background:var(--grad);color:#fff;margin-bottom:14px}
+.svc-ic svg{width:26px;height:26px}
+.svc header .tag{display:block}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -299,6 +317,7 @@ fbq('track', 'PageView');
         <li><a class="nl nav-susc" href="#suscripciones">Suscribite</a></li>
       </ul>
     </nav>
+    <div class="hero-visual" aria-hidden="true"><div class="phone"><img src="img/hero-phone.webp" alt="" width="560" height="1147"></div></div>
     <div class="hero-body">
       <p class="eyebrow">Inteligencia de datos para comunicar mejor</p>
       <h1>Pulso.<br>Inteligencia.<br>Acción.</h1>
@@ -306,7 +325,6 @@ fbq('track', 'PageView');
       <div class="ctas">
         <a class="btn btn-white" href="#suscripciones">Suscribite al Scoring</a>
         <a class="btn btn-outline" href="#informes">Últimos informes</a>
-        <a class="btn btn-outline" href="#servicios">Lo que hacemos</a>
       </div>
       <div class="stats">
         <div class="stat"><b>10 años</b><span>en posicionamiento y campañas</span></div>
@@ -336,15 +354,12 @@ fbq('track', 'PageView');
         <input type="email" id="susc-mail" autocomplete="email" inputmode="email" placeholder="tu@mail.com" maxlength="120">
         <label for="susc-tel">WhatsApp</label>
         <input type="tel" id="susc-tel" autocomplete="tel" inputmode="tel" placeholder="+54 9 11 1234-5678" maxlength="30">
-        <p class="susc-nota">Si no completás estos datos, se te enviará el Scoring a tu mail asociado a la plataforma de pago. Si no recibís la información, <a href="#contacto">contactanos</a>.</p>
+        <p class="susc-nota">Opcional: si no los completás, usamos el mail de tu cuenta de Mercado Pago.</p>
         <p class="susc-err" id="susc-err" role="alert"></p>
       </div>
       <div><a class="btn btn-ink" style="display:flex;width:100%;justify-content:center;box-sizing:border-box" id="susc-btn" href="https://www.mercadopago.com.ar/subscriptions/checkout?preapproval_plan_id=bbb000195d8444888bb310823fd0d804" rel="noopener">Suscribirme al Scoring</a></div>
-      <p class="susc-fine">$15.000 por mes, precio fundador durante 3 meses. Pago seguro en Mercado Pago con tarjeta de crédito, débito o dinero en cuenta. Apenas se aprueba, te llega el mail de bienvenida con el acceso a la comunidad. El cobro es automático cada mes y podés cancelar cuando quieras desde Mercado Pago.</p>
+      <p class="susc-fine">$15.000/mes, precio fundador por 3 meses. Pago seguro con Mercado Pago; cancelás cuando quieras.</p>
     </div>
-    <div class="susc-cta">
-        <p><b>¿Necesitás otros servicios?</b> <a href="#contacto">Contactanos</a></p>
-      </div>
   </div>
 </section>
 
@@ -355,7 +370,7 @@ fbq('track', 'PageView');
     <p class="intro">Informes interactivos sobre la agenda de hoy, con acceso por contraseña.</p>
     <div class="inf-grid" id="inf-grid">
       <article class="inf">
-        <div class="cover"><span class="kick">Benchmark digital · Colombia</span><h3>Petro vs.<br>De La Espriella</h3></div>
+        <div class="cover" style="--img:url(img/cover-benchmark.webp)"><span class="kick">Benchmark digital · Colombia</span><h3>Petro vs.<br>De La Espriella</h3></div>
         <div class="body">
           <span class="meta">Del 1/9 al 25/11/2026</span>
           <p>Cómo se posicionaron en redes el expresidente y el nuevo presidente.</p>
@@ -363,7 +378,7 @@ fbq('track', 'PageView');
         </div>
       </article>
       <article class="inf">
-        <div class="cover"><span class="kick">Investigación · Argentina</span><h3>Scoring político Them!<br>Carrera hacia 2027</h3></div>
+        <div class="cover" style="--img:url(img/cover-scoring.webp)"><span class="kick">Investigación · Argentina</span><h3>Scoring político Them!<br>Carrera hacia 2027</h3></div>
         <div class="body">
           <span class="meta">Del 1/10 al 30/11/2026 · Actualizado con la evolución del mes</span>
           <p>Encuestas de ocho consultoras corregidas con lo que no ven: redes, rechazo y búsquedas.</p>
@@ -371,7 +386,7 @@ fbq('track', 'PageView');
         </div>
       </article>
       <article class="inf">
-        <div class="cover"><span class="kick">Informe de impacto digital</span><h3>Atributos de imagen<br>Axel Kicillof</h3></div>
+        <div class="cover" style="--img:url(img/cover-kicillof.webp)"><span class="kick">Informe de impacto digital</span><h3>Atributos de imagen<br>Axel Kicillof</h3></div>
         <div class="body">
           <span class="meta">Del 1 al 31 de octubre de 2026</span>
           <p>Qué atributos le asigna la conversación digital y cuáles logran alcance.</p>
@@ -393,15 +408,15 @@ fbq('track', 'PageView');
     <p class="intro">Para marcas, gobiernos, partidos y campañas.</p>
     <div class="svc-grid">
       <article class="svc">
-        <header><span class="tag">Servicio continuo</span><h3>Monitoreo de redes</h3><p>Seguimiento de la conversación digital.</p></header>
+        <header><span class="svc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2.5-6 4 12 3-8 1.5 2H22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tag">Servicio continuo</span><h3>Monitoreo de redes</h3><p>Seguimiento de la conversación digital.</p></header>
         <p class="svc-prods"><span>Flash Reports</span><span>Zooms al instante</span><span>Resúmenes de agenda</span></p>
       </article>
       <article class="svc">
-        <header><span class="tag">En profundidad</span><h3>Informes ad hoc</h3><p>Lectura completa de una figura, un conflicto o un espacio.</p></header>
+        <header><span class="svc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="tag">En profundidad</span><h3>Informes ad hoc</h3><p>Lectura completa de una figura, un conflicto o un espacio.</p></header>
         <p class="svc-prods"><span>Narrativas</span><span>Comunidades</span><span>Posicionamiento y Rankings</span></p>
       </article>
       <article class="svc">
-        <header><span class="tag">A medida</span><h3>Investigación</h3><p>Estudios que cruzan fuentes para responder una pregunta de fondo.</p></header>
+        <header><span class="svc-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 12.5l2-3 2 2 2-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tag">A medida</span><h3>Investigación</h3><p>Estudios que cruzan fuentes para responder una pregunta de fondo.</p></header>
         <p class="svc-prods"><span>Scoring político</span><span>Segmentos de interés</span><span>Encuestas y redes</span><span>Cruce de múltiples fuentes</span></p>
       </article>
     </div>
@@ -411,7 +426,7 @@ fbq('track', 'PageView');
 <section id="contacto" class="contacto">
   <div class="wrap">
     <h2>Relevamos lo que preocupa. Lo convertimos en decisiones.</h2>
-    <p class="ct-intro">Convertimos datos en decisiones de comunicación, con reportes breves, accionables y comparables mes a mes. Contanos qué necesitás y te respondemos por mail.</p>
+    <p class="ct-intro">Contanos qué necesitás y te respondemos por mail.</p>
     <form class="ct-f" id="ct" novalidate>
       <p class="hp"><label>No completar <input name="bot-field" id="ct-hp" tabindex="-1" autocomplete="off"></label></p>
       <div class="row2">
@@ -419,7 +434,6 @@ fbq('track', 'PageView');
         <div class="field"><label for="ct-mail">Mail</label><input type="email" id="ct-mail" required maxlength="120" autocomplete="email"></div>
       </div>
       <div class="row2">
-        <div class="field"><label for="ct-org">Organización <span class="opc">(opcional)</span></label><input type="text" id="ct-org" maxlength="100" autocomplete="organization"></div>
         <div class="field"><label for="ct-motivo">Motivo</label>
           <select id="ct-motivo" required>
             <option value="">Elegí una opción</option>
@@ -538,7 +552,7 @@ var THEM_WEBAPP = 'https://script.google.com/macros/s/AKfycbxm5wt1jPLW72ZddCf96A
     ev.preventDefault(); err.classList.remove('show');
     if (!f.reportValidity()) return;
     btn.disabled = true; btn.textContent = 'Enviando…';
-    var datos = { accion: 'contacto', nombre: val('ct-nombre'), email: val('ct-mail'), organizacion: val('ct-org'),
+    var datos = { accion: 'contacto', nombre: val('ct-nombre'), email: val('ct-mail'), organizacion: '',
                   motivo: val('ct-motivo'), mensaje: val('ct-msj'), 'bot-field': val('ct-hp') };
     fetch(THEM_WEBAPP, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(datos) })
       .then(function(r){ return r.json(); })
