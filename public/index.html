@@ -104,6 +104,9 @@ nav.top a.nl:hover{text-decoration:underline;text-underline-offset:6px}
 .svc li{padding-top:12px;border-top:1px solid var(--night-line)}
 .svc li b{display:block;font-size:19px}
 .svc li span{color:var(--soft);font-size:16.5px}
+.svc-prods{margin:0;padding-top:18px;border-top:1px solid var(--night-line);display:flex;flex-wrap:wrap;gap:6px 0;font-weight:700;font-size:18px;line-height:1.35}
+.svc-prods span{white-space:nowrap}
+.svc-prods span:not(:last-child)::after{content:"●";font-size:9px;vertical-align:middle;color:var(--lilac);margin:0 10px;position:relative;top:-1px}
 
 /* Informes */
 .inf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:48px}
@@ -148,7 +151,14 @@ form.enc legend small{display:block;font-weight:500;font-size:15px;color:var(--m
 .enc-ok.show{display:block}
 .enc-err{display:none;color:#B3261E;font-weight:600;font-size:16px}
 .enc-err.show{display:block}
-.susc{background:var(--ink);color:#fff}
+.susc{background:var(--ink);color:#fff;position:relative;overflow:hidden;isolation:isolate}
+.susc::before{content:"";position:absolute;z-index:-2;top:50%;right:-6%;width:min(980px,78%);aspect-ratio:760/586;transform:translateY(-50%) rotate(-7deg);
+  background:url("scoring-blur.webp") center/cover no-repeat;border-radius:24px;opacity:.42;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.susc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,var(--ink) 0%,rgba(20,20,58,.92) 38%,rgba(20,20,58,.45) 70%,rgba(20,20,58,.25) 100%)}
+@media (max-width:820px){
+  .susc::before{top:10px;right:-35%;width:170%;transform:rotate(-8deg);opacity:.5}
+  .susc::after{background:linear-gradient(180deg,rgba(20,20,58,.25) 0%,rgba(20,20,58,.55) 30%,var(--ink) 52%,var(--ink) 100%)}
+}
 .susc .eyebrow{color:#C9B8FF}.susc .intro{color:rgba(255,255,255,.82)}
 .susc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px 64px;align-items:start}
 @media (max-width:820px){.susc-wrap{grid-template-columns:1fr}.susc-f{order:-1}}
@@ -245,6 +255,23 @@ form.ct-f{background:#fff;color:var(--ink);border-radius:20px;padding:32px;displ
 .field textarea:focus{outline:3px solid var(--violet);outline-offset:2px}
 .ct-ok{color:var(--ink);width:100%;max-width:820px}
 @media (max-width:600px){form.ct-f{padding:24px}}
+
+/* Celular: informes en carrusel deslizable + secciones que encajan al hacer scroll */
+.inf-dots{display:none}
+@media (max-width:700px){
+  html{scroll-snap-type:y proximity}
+  header.hero,main>section{scroll-snap-align:start}
+  .inf-grid{display:flex;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;
+    margin-left:-16px;margin-right:-16px;padding:0 16px 6px;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .inf-grid::-webkit-scrollbar{display:none}
+  .inf-grid>.inf{flex:0 0 86%;scroll-snap-align:start}
+  .inf-dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
+  .inf-dots button{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line);cursor:pointer}
+  .inf-dots button[aria-current="true"]{background:var(--violet);width:24px;border-radius:999px}
+  .inf-hint{display:block;margin-top:10px;font-size:15px;color:var(--muted);text-align:center}
+}
+@media (min-width:701px){.inf-hint{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -326,7 +353,7 @@ fbq('track', 'PageView');
     <p class="eyebrow">Últimos informes</p>
     <h2 class="h2">Lo que está pasando ahora.</h2>
     <p class="intro">Informes interactivos sobre la agenda de hoy, con acceso por contraseña.</p>
-    <div class="inf-grid">
+    <div class="inf-grid" id="inf-grid">
       <article class="inf">
         <div class="cover"><span class="kick">Benchmark digital · Colombia</span><h3>Petro vs.<br>De La Espriella</h3></div>
         <div class="body">
@@ -352,6 +379,8 @@ fbq('track', 'PageView');
         </div>
       </article>
     </div>
+    <div class="inf-dots" id="inf-dots" aria-label="Elegir informe"></div>
+    <span class="inf-hint">Deslizá para ver más informes →</span>
     <p class="inf-note">¿No tenés la contraseña? <a href="#contacto">Pedila acá</a>.</p>
   </div>
 </section>
@@ -364,28 +393,16 @@ fbq('track', 'PageView');
     <p class="intro">Para marcas, gobiernos, partidos y campañas.</p>
     <div class="svc-grid">
       <article class="svc">
-        <header><span class="tag">Servicio continuo</span><h3>Monitoreo</h3><p>Seguimiento de la conversación al ritmo de la agenda.</p></header>
-        <ul>
-          <li><b>Flash Report</b></li>
-          <li><b>Zoom</b></li>
-          <li><b>Resumen de agenda</b></li>
-        </ul>
+        <header><span class="tag">Servicio continuo</span><h3>Monitoreo de redes</h3><p>Seguimiento de la conversación digital.</p></header>
+        <p class="svc-prods"><span>Flash Reports</span><span>Zooms al instante</span><span>Resúmenes de agenda</span></p>
       </article>
       <article class="svc">
-        <header><span class="tag">En profundidad</span><h3>Informes</h3><p>Lectura completa de una figura, un conflicto o un espacio.</p></header>
-        <ul>
-          <li><b>Informe de narrativas</b></li>
-          <li><b>Informe de impacto digital</b></li>
-          <li><b>Ranking de dirigentes</b></li>
-        </ul>
+        <header><span class="tag">En profundidad</span><h3>Informes ad hoc</h3><p>Lectura completa de una figura, un conflicto o un espacio.</p></header>
+        <p class="svc-prods"><span>Narrativas</span><span>Comunidades</span><span>Posicionamiento y Rankings</span></p>
       </article>
       <article class="svc">
         <header><span class="tag">A medida</span><h3>Investigación</h3><p>Estudios que cruzan fuentes para responder una pregunta de fondo.</p></header>
-        <ul>
-          <li><b>Scoring político</b></li>
-          <li><b>Mapa de ecosistema</b></li>
-          <li><b>Estudios a medida</b></li>
-        </ul>
+        <p class="svc-prods"><span>Scoring político</span><span>Segmentos de interés</span><span>Encuestas y redes</span><span>Cruce de múltiples fuentes</span></p>
       </article>
     </div>
   </div>
@@ -535,6 +552,25 @@ var THEM_WEBAPP = 'https://script.google.com/macros/s/AKfycbxm5wt1jPLW72ZddCf96A
         err.classList.add('show'); btn.disabled = false; btn.textContent = 'Enviar consulta';
       });
   });
+})();
+</script>
+<script>
+(function(){
+  var g = document.getElementById('inf-grid'), d = document.getElementById('inf-dots');
+  if (!g || !d) return;
+  var cards = Array.prototype.slice.call(g.children), btns = [];
+  cards.forEach(function(c, i){
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Informe ' + (i + 1));
+    b.addEventListener('click', function(){ g.scrollTo({ left: c.offsetLeft - g.offsetLeft - 16, behavior: 'smooth' }); });
+    d.appendChild(b); btns.push(b);
+  });
+  function marcar(){
+    var x = g.scrollLeft, best = 0, dist = 1e9;
+    cards.forEach(function(c, i){ var dd = Math.abs(c.offsetLeft - g.offsetLeft - 16 - x); if (dd < dist) { dist = dd; best = i; } });
+    btns.forEach(function(b, i){ b.setAttribute('aria-current', i === best ? 'true' : 'false'); });
+  }
+  g.addEventListener('scroll', function(){ window.requestAnimationFrame(marcar); }, { passive: true });
+  marcar();
 })();
 </script>
 </body>
